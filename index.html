@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kellopeli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      color: #fff;
+      font-size: 2.8rem;
+      text-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* MODE TABS */
+    .mode-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50px;
+      padding: 6px;
+    }
+
+    .mode-tab {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #fff;
+      background: transparent;
+    }
+
+    .mode-tab.active {
+      background: #fff;
+      color: #764ba2;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .mode-tab:hover:not(.active) {
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* MAIN CARD */
+    .card {
+      background: #fff;
+      border-radius: 32px;
+      padding: 32px 36px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      max-width: 560px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      transition: max-width 0.3s;
+    }
+
+    .card.wide {
+      max-width: 640px;
+    }
+
+    /* TASK AREA */
+    .task-area {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .task-area.visible { display: flex; }
+
+    .task-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #4a4a8a;
+      text-align: center;
+      background: #f0edff;
+      border-radius: 16px;
+      padding: 14px 24px;
+      width: 100%;
+    }
+
+    /* CLOCK SVG */
+    .clock-wrapper {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+
+    #clock-svg {
+      width: 320px;
+      height: 320px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #clock-svg:active { cursor: grabbing; }
+
+    /* DIGITAL CLOCK */
+    .digital-display {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3.2rem;
+      color: #333;
+      background: #1a1a2e;
+      color: #00e5ff;
+      border-radius: 16px;
+      padding: 10px 32px;
+      letter-spacing: 4px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .digital-input-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .digital-input-label {
+      font-weight: 700;
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .digital-input {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.6rem;
+      color: #1a1a2e;
+      background: #f8f8ff;
+      border: 3px solid #c5b8ff;
+      border-radius: 16px;
+      padding: 8px 24px;
+      letter-spacing: 4px;
+      text-align: center;
+      width: 200px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .digital-input:focus { border-color: #764ba2; }
+    .digital-input::placeholder { color: #ccc; }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 50px;
+      padding: 13px 32px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 4px 0px rgba(0,0,0,0.2);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0px rgba(0,0,0,0.2);
+    }
+
+    .btn-new {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      color: #1a5e3a;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: #5a3a00;
+    }
+
+    .btn-hide-clock {
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      color: #3a4a60;
+      font-size: 1.3rem;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 0px rgba(0,0,0,0.2), 0 0 0 5px #e0d0ff;
+      line-height: 1.3;
+    }
+
+    .btn-hide-clock .peek-emoji {
+      font-size: 3.5rem;
+      line-height: 1;
+    }
+
+    @media (max-width: 480px) {
+      .btn-hide-clock { width: 280px; height: 280px; }
+    }
+
+
+    .btn-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* SCORE */
+    .score-area {
+      display: flex;
+      gap: 24px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #888;
+    }
+
+    .score-correct { color: #27ae60; }
+    .score-wrong { color: #e74c3c; }
+
+    /* FEEDBACK POPUP */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .popup-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .popup-box {
+      background: #fff;
+      border-radius: 28px;
+      padding: 36px 44px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transform: scale(0.7);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .popup-overlay.show .popup-box {
+      transform: scale(1);
+    }
+
+    .popup-emoji {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .popup-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .popup-title.correct { color: #27ae60; }
+    .popup-title.wrong { color: #e74c3c; }
+
+    .popup-msg {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .popup-btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 36px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+      transition: all 0.15s;
+    }
+
+    .popup-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    /* CONFETTI */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confetti-fall linear forwards;
+    }
+
+    @keyframes confetti-fall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    .time-of-day {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      color: #764ba2;
+      letter-spacing: 1px;
+      margin-top: -8px;
+    }
+
+    /* GAME 3 – CHOICES */
+    .choices-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .choice-btn {
+      background: #fff;
+      border: 4px solid #c5b8ff;
+      border-radius: 20px;
+      cursor: pointer;
+      padding: 10px;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+      min-width: 130px;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-3px);
+      border-color: #764ba2;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+    }
+
+    .choice-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+
+    .choice-btn.correct-choice {
+      border-color: #27ae60;
+      background: #eafaf1;
+      box-shadow: 0 4px 0 #1a7a44;
+    }
+
+    .choice-btn.wrong-choice {
+      border-color: #e74c3c;
+      background: #fdf0ef;
+      box-shadow: 0 4px 0 #a93226;
+    }
+
+    .choice-btn.disabled {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .choice-digital {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: #00e5ff;
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 10px 18px;
+      letter-spacing: 3px;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .choice-btn.correct-choice .choice-digital {
+      background: #145a32;
+    }
+
+    .choice-btn.wrong-choice .choice-digital {
+      background: #641e16;
+    }
+
+    /* PRACTICE mode hint */
+    .hint-text {
+      font-size: 0.9rem;
+      color: #aaa;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 2rem; }
+      .clock-wrapper, #clock-svg { width: 280px; height: 280px; }
+      .card { padding: 20px 16px; }
+      .mode-tab { font-size: 0.85rem; padding: 8px 14px; }
+      .digital-display { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>⏰ Kellopeli</h1>
+
+<div class="mode-tabs">
+  <button class="mode-tab active" data-mode="practice">Harjoittele</button>
+  <button class="mode-tab" data-mode="game1">Viisaripeli</button>
+  <button class="mode-tab" data-mode="game2">Pistemerkintäpeli</button>
+  <button class="mode-tab" data-mode="game3">Monivalinta</button>
+</div>
+
+<div class="card">
+
+  <!-- PRACTICE MODE -->
+  <div id="mode-practice" class="task-area visible">
+    <p class="hint-text">Vedä minuuttiviisaria hiirellä — digitaalikello päivittyy automaattisesti!</p>
+  </div>
+
+  <!-- GAME 1: show digital time → set clock hands -->
+  <div id="mode-game1" class="task-area">
+    <div class="task-text" id="task1-text">Paina "Uusi tehtävä" aloittaaksesi!</div>
+  </div>
+
+  <!-- GAME 2: clock hands shown → write digital time -->
+  <div id="mode-game2" class="task-area">
+    <div class="task-text" id="task2-text">Paina "Uusi tehtävä" aloittaaksesi!</div>
+  </div>
+
+  <!-- GAME 3: text question → pick one of three options -->
+  <div id="mode-game3" class="task-area">
+    <div class="task-text" id="task3-text">Paina "Uusi tehtävä" aloittaaksesi!</div>
+    <div class="choices-row" id="choices-row"></div>
+  </div>
+
+  <!-- PEEK BUTTON shown instead of clock in game2 -->
+  <button class="btn btn-hide-clock" id="btn-hide-clock" style="display:none">
+    <span class="peek-emoji">🙈</span>
+    Kurkista kellotaulua
+  </button>
+
+  <!-- CLOCK SVG -->
+  <div class="clock-wrapper" id="clock-wrapper">
+    <svg id="clock-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+      <!-- Face -->
+      <circle cx="160" cy="160" r="152" fill="#fffdf5" stroke="#e0d0ff" stroke-width="5"/>
+      <circle cx="160" cy="160" r="148" fill="none" stroke="#f0e8ff" stroke-width="1"/>
+
+      <!-- Minute tick marks -->
+      <g id="minute-ticks"></g>
+
+      <!-- Hour numbers -->
+      <g id="hour-numbers"></g>
+
+      <!-- Minute labels (0,15,30,45) -->
+      <g id="minute-labels"></g>
+
+      <!-- Hour hand -->
+      <line id="hour-hand" x1="160" y1="160" x2="160" y2="90"
+            stroke="#e74c3c" stroke-width="8" stroke-linecap="round"/>
+
+      <!-- Minute hand -->
+      <line id="minute-hand" x1="160" y1="160" x2="160" y2="55"
+            stroke="#3498db" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Center dot -->
+      <circle cx="160" cy="160" r="8" fill="#555"/>
+      <circle cx="160" cy="160" r="4" fill="#fff"/>
+
+      <!-- Invisible drag zone (large circle for easier grabbing) -->
+      <circle id="drag-zone" cx="160" cy="160" r="148"
+              fill="transparent" stroke="none" style="cursor:grab"/>
+    </svg>
+  </div>
+
+  <!-- DIGITAL CLOCK (practice & game1) -->
+  <div id="digital-display" class="digital-display">12:00</div>
+  <div id="time-of-day" class="time-of-day">päivällä</div>
+
+  <!-- DIGITAL INPUT (game2) -->
+  <div id="digital-input-wrap" class="digital-input-wrap" style="display:none">
+    <div class="digital-input-label">Kirjoita aika (TT.MM):</div>
+    <input id="digital-input" class="digital-input" type="text"
+           maxlength="5" placeholder="00.00" autocomplete="off" spellcheck="false">
+  </div>
+
+  <!-- SCORE -->
+  <div class="score-area" id="score-area" style="display:none">
+    <span>Oikein: <span class="score-correct" id="score-correct">0</span></span>
+    <span>Väärin: <span class="score-wrong" id="score-wrong">0</span></span>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-row" id="btn-row-practice">
+    <!-- no buttons in practice -->
+  </div>
+
+  <div class="btn-row" id="btn-row-game" style="display:none">
+    <button class="btn btn-new" id="btn-new">🎲 Uusi tehtävä</button>
+    <button class="btn btn-check" id="btn-check" style="display:none">✅ Tarkista!</button>
+  </div>
+
+</div>
+
+<!-- FEEDBACK POPUP -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-box">
+    <div class="popup-emoji" id="popup-emoji">🎉</div>
+    <div class="popup-title" id="popup-title">Oikein!</div>
+    <div class="popup-msg" id="popup-msg"></div>
+    <button class="popup-btn" id="popup-close">Jatka!</button>
+  </div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+// ============================================================
+//  CONSTANTS & STATE
+// ============================================================
+const CX = 160, CY = 160, R_FACE = 148;
+const R_HOUR_INNER = 48, R_HOUR_OUTER = 128;   // hour hand tip at 90px from center (160-70)
+const R_MIN_OUTER  = 105;                         // minute hand tip
+
+const CORRECT_MSGS = [
+  { emoji: '🌟', title: 'Oikein!', msg: 'Huippua! Olet kellojen mestari!' },
+  { emoji: '🎉', title: 'Täydellinen!', msg: 'Wow, osasit sen heti!' },
+  { emoji: '🦸', title: 'Oikein!', msg: 'Supersankari! Jatka samaan malliin!' },
+  { emoji: '🥳', title: 'Bravo!', msg: 'Loistavaa työtä! Olet upea!' },
+  { emoji: '🚀', title: 'Raketti!', msg: 'Oikein kuin raketti meni!' },
+  { emoji: '🌈', title: 'Oikein!', msg: 'Sateenkaaren päästä löytyi oikea vastaus!' },
+  { emoji: '🏆', title: 'Voitto!', msg: 'Kultamitali sinulle! Mahtavaa!' },
+  { emoji: '😎', title: 'Siistiä!', msg: 'Kello on sinulle helppo juttu!' },
+  { emoji: '🐸', title: 'Oikein!', msg: 'Sammakkokin ihailee sinua!' },
+  { emoji: '✨', title: 'Tähtitulos!', msg: 'Täydellinen suoritus!' },
+  { emoji: '🦁', title: 'Oikein!', msg: 'Leijonakin pelkää sinun kelloosaamistasi!' },
+  { emoji: '🍕', title: 'Namnam!', msg: 'Niin hyvä vastaus, että tekee nälkäiseksi!' },
+  { emoji: '🐙', title: 'Loistava!', msg: 'Mustekalakin taputtaa — kaikilla kahdeksalla kädelllään!' },
+  { emoji: '🎸', title: 'Rocktähti!', msg: 'Oikein! Olet kellopelin rocktähti!' },
+  { emoji: '🧁', title: 'Herkullista!', msg: 'Niin oikein, että ansaitset muffinssin!' },
+  { emoji: '🦄', title: 'Maagista!', msg: 'Yksisarvinen hyväksyy sinut laumaansa!' },
+  { emoji: '🐧', title: 'Oikein!', msg: 'Pingviinikin voisi oppia sinulta!' },
+  { emoji: '🌞', title: 'Loistaa!', msg: 'Aurinko paistaa sinulle erityisen kirkkaasti tänään!' },
+  { emoji: '🎠', title: 'Karuselli!', msg: 'Pyörii oikein kuin karuselli!' },
+  { emoji: '🦊', title: 'Ketterä!', msg: 'Kettukin sanoo: hyvin tehty!' },
+  { emoji: '🍦', title: 'Jäätelöä!', msg: 'Tämä vastaus maistuu jäätelöltä — makealta!' },
+  { emoji: '🐬', title: 'Oikein!', msg: 'Delfiinikin hyppää riemusta!' },
+  { emoji: '🎪', title: 'Sirkustähti!', msg: 'Sirkuksen paras esiintyjä löytyi!' },
+  { emoji: '🌺', title: 'Kukinto!', msg: 'Vastaus kukkii kuin kaunis kukka!' },
+  { emoji: '🦋', title: 'Oikein!', msg: 'Perhonen lentää riemusta!' },
+  { emoji: '🐨', title: 'Koala sanoo!', msg: 'Koalakin herää unesta kun vastaat näin hyvin!' },
+  { emoji: '🎺', title: 'Fanfaari!', msg: 'Torvet soivat sinulle!' },
+  { emoji: '🌮', title: 'Ole hyvä!', msg: 'Niin hyvä, että ansaitset takos!' },
+  { emoji: '🐻', title: 'Karhu taputtaa!', msg: 'Nallekin on ylpeä sinusta!' },
+  { emoji: '🎡', title: 'Huipulla!', msg: 'Olet tänään aivan maailmanpyörän huipulla!' },
+];
+
+const WRONG_MSGS = [
+  { emoji: '🙈', title: 'Ei ihan!', msg: 'Melkein meni! Yritä uudelleen!' },
+  { emoji: '🤔', title: 'Hmm...', msg: 'Ei vielä, mutta ei luovuteta!' },
+  { emoji: '💪', title: 'Lähellä!', msg: 'Harjoitus tekee mestarin — kokeile uudestaan!' },
+  { emoji: '🎯', title: 'Ei osumaa', msg: 'Ohi meni! Uusi yritys tulee!' },
+  { emoji: '🐢', title: 'Ei vielä!', msg: 'Kilpikonnakaan ei heti oppisi — yritä lisää!' },
+  { emoji: '😅', title: 'Vähän ohi!', msg: 'Ei hätää, seuraava menee paremmin!' },
+  { emoji: '🌧️', title: 'Ei onnistunut', msg: 'Aurinko nousee aina — kokeile uudelleen!' },
+  { emoji: '🔄', title: 'Oops!', msg: 'Väärä aika, mutta opitaan yhdessä!' },
+  { emoji: '🦆', title: 'Ei ihan!', msg: 'Ankkakin harjoittelee — sinäkin osaat!' },
+  { emoji: '🌟', title: 'Ei vielä!', msg: 'Tähti odottaa oikeaa vastausta!' },
+  { emoji: '🐠', title: 'Ui uudelleen!', msg: 'Kala ui väärään suuntaan — käännetään kurssia!' },
+  { emoji: '🎻', title: 'Epävireessä!', msg: 'Hiukan epävireessä — soitetaan uudelleen!' },
+  { emoji: '🌵', title: 'Oho!', msg: 'Kaktuskin selviää vaikeuksista — sinäkin osaat!' },
+  { emoji: '🐌', title: 'Hitaasti mutta!', msg: 'Etanakin pääsee perille — yritä vielä!' },
+  { emoji: '🎈', title: 'Lensi ohi!', msg: 'Ilmapallo lensi ohi — yritetään uudelleen!' },
+  { emoji: '🦉', title: 'Pöllökin miettii!', msg: 'Viisas pöllökin joutuu joskus miettimään kahdesti!' },
+  { emoji: '🍄', title: 'Hmm!', msg: 'Sieni kasvaa hitaasti mutta varmasti — sinäkin opit!' },
+  { emoji: '🐡', title: 'Puhalletaan!', msg: 'Puhalluskalankin täytyy yrittää uudelleen joskus!' },
+  { emoji: '🌊', title: 'Aalto ohi!', msg: 'Aalto meni ohi, mutta seuraava tulee pian!' },
+  { emoji: '🎠', title: 'Eri kierros!', msg: 'Väärä pysäkki — mutta karuselli pyörii vielä!' },
+  { emoji: '🦘', title: 'Hyppää uudelleen!', msg: 'Kengurukaan ei aina osu maaliin — yritä lisää!' },
+  { emoji: '🍩', title: 'Donitsi puuttuu!', msg: 'Läheltä meni kuin donitsin reikä — kokeile uudelleen!' },
+  { emoji: '🐝', title: 'Sumisee ohi!', msg: 'Mehiläinen sumi ohi — mutta hunaja odottaa oikeaa vastausta!' },
+  { emoji: '🎪', title: 'Numerosta ohi!', msg: 'Tällä kertaa numerosta ohi — sirkus jatkuu!' },
+  { emoji: '🌙', title: 'Unessa vielä?', msg: 'Ehkä heräät seuraavaan tehtävään täysin virkeänä!' },
+  { emoji: '🐙', title: 'Kahdeksan yritystä!', msg: 'Mustekalakin tarvitsee joskus kahdeksan yritystä!' },
+  { emoji: '🎺', title: 'Väärä nuotti!', msg: 'Hiukan väärä nuotti — soitetaan kohtaus uudelleen!' },
+  { emoji: '🦝', title: 'Pesukarhu pesee!', msg: 'Pesukarhu pesisi tämän vastauksen uudelleen — sinäkin osaat!' },
+  { emoji: '🌋', title: 'Ei räjähtänyt!', msg: 'Lähellä oli — mutta tulivuorikaan ei aina purkaudu ensiyrittämällä!' },
+  { emoji: '🐻‍❄️', title: 'Jääkarhu miettii!', msg: 'Jääkarhukin nukkuu talviunet ja yrittää keväällä uudelleen!' },
+];
+
+let currentMode = 'practice';
+let currentTask = null;   // { hours24, minutes }
+let dragging = false;
+let scoreCorrect = 0, scoreWrong = 0;
+
+// Current displayed time on clock (hours 0-23, minutes 0-55)
+let clockHours = 12, clockMinutes = 0;
+
+// ============================================================
+//  SVG CLOCK DRAWING
+// ============================================================
+function buildClockFace() {
+  const ticksEl = document.getElementById('minute-ticks');
+  const hoursEl = document.getElementById('hour-numbers');
+  const minLabels = document.getElementById('minute-labels');
+
+  // Minute tick marks (every 5 min = 12 positions, plus 60 small ones)
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
+    const isMajor = i % 5 === 0;
+    const r1 = isMajor ? 134 : 138;
+    const r2 = 148;
+    const x1 = CX + r1 * Math.cos(angle);
+    const y1 = CY + r1 * Math.sin(angle);
+    const x2 = CX + r2 * Math.cos(angle);
+    const y2 = CY + r2 * Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', isMajor ? '#bbb' : '#ddd');
+    line.setAttribute('stroke-width', isMajor ? '2.5' : '1');
+    ticksEl.appendChild(line);
+  }
+
+  // Hour numbers 1–12
+  for (let h = 1; h <= 12; h++) {
+    const angle = (h / 12) * 2 * Math.PI - Math.PI / 2;
+    const r = 118;
+    const x = CX + r * Math.cos(angle);
+    const y = CY + r * Math.sin(angle);
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x);
+    text.setAttribute('y', y);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('font-family', 'Fredoka One, cursive');
+    text.setAttribute('font-size', '22');
+    text.setAttribute('fill', '#333');
+    text.textContent = h;
+    hoursEl.appendChild(text);
+  }
+
+  // Minute labels: 0(=60), 15, 30, 45
+  const minMarks = [
+    { min: 0,  label: '60', angle: -Math.PI / 2 },
+    { min: 15, label: '15', angle: 0 },
+    { min: 30, label: '30', angle: Math.PI / 2 },
+    { min: 45, label: '45', angle: Math.PI },
+  ];
+
+  minMarks.forEach(({ label, angle }) => {
+    const r = 90;
+    const x = CX + r * Math.cos(angle);
+    const y = CY + r * Math.sin(angle);
+
+    // Background pill
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x - 16);
+    rect.setAttribute('y', y - 11);
+    rect.setAttribute('width', 32);
+    rect.setAttribute('height', 22);
+    rect.setAttribute('rx', 11);
+    rect.setAttribute('fill', '#f0edff');
+    minLabels.appendChild(rect);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x);
+    text.setAttribute('y', y);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('font-family', 'Nunito, sans-serif');
+    text.setAttribute('font-size', '13');
+    text.setAttribute('font-weight', '700');
+    text.setAttribute('fill', '#9b59b6');
+    text.textContent = label;
+    minLabels.appendChild(text);
+  });
+}
+
+function updateClockHands(hours24, minutes) {
+  const h12 = hours24 % 12;
+  // Hour hand angle: each hour = 30°, each 5min step adds 2.5°
+  const hourDeg = h12 * 30 + minutes * 0.5;
+  const minDeg  = minutes * 6;
+
+  setHand('hour-hand', hourDeg, 65);   // length from center = 65px (tip at 160-65=95)
+  setHand('minute-hand', minDeg, 100); // length from center = 100px
+}
+
+function setHand(id, degrees, length) {
+  const rad = (degrees - 90) * Math.PI / 180;
+  const x2 = CX + length * Math.cos(rad);
+  const y2 = CY + length * Math.sin(rad);
+  const el = document.getElementById(id);
+  el.setAttribute('x2', x2);
+  el.setAttribute('y2', y2);
+}
+
+// ============================================================
+//  DIGITAL CLOCK
+// ============================================================
+function formatTime(h, m) {
+  return String(h).padStart(2, '0') + '.' + String(m).padStart(2, '0');
+}
+
+function updateDigitalDisplay() {
+  document.getElementById('digital-display').textContent = formatTime(clockHours, clockMinutes);
+  const tod = document.getElementById('time-of-day');
+  if (tod) tod.textContent = timeOfDay(clockHours);
+}
+
+// ============================================================
+//  TIME DESCRIPTION (Finnish)
+// ============================================================
+function timeOfDay(h) {
+  if (h >= 0  && h < 6)  return 'yöllä';
+  if (h >= 6  && h < 12) return 'aamulla';
+  if (h >= 12 && h < 18) return 'päivällä';
+  return 'illalla'; // 18-23
+}
+
+function minuteDescription(m) {
+  if (m === 0)  return null;           // exact hour
+  if (m === 15) return 'vartin yli';
+  if (m === 30) return 'puoli';
+  if (m === 45) return 'varttia vaille';
+  if (m < 30)   return m + ' minuuttia yli';
+  return (60 - m) + ' minuuttia vaille';
+}
+
+function describeTime(h, m) {
+  const tod = timeOfDay(h);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+
+  if (m === 0) {
+    return `Kello on ${h12} ${tod}.`;
+  }
+  if (m === 15) {
+    return `Kello on vartin yli ${h12} ${tod}.`;
+  }
+  if (m === 30) {
+    const nextH12 = (h12 % 12) + 1;
+    return `Kello on puoli ${nextH12} ${tod}.`;
+  }
+  if (m === 45) {
+    const nextH12 = (h12 % 12) + 1;
+    return `Kello on varttia vaille ${nextH12} ${tod}.`;
+  }
+  if (m < 30) {
+    return `Kello on ${m} minuuttia yli ${h12} ${tod}.`;
+  }
+  // m > 30
+  const nextH12 = (h12 % 12) + 1;
+  return `Kello on ${60 - m} minuuttia vaille ${nextH12} ${tod}.`;
+}
+
+// ============================================================
+//  DRAG INTERACTION
+// ============================================================
+const svg = document.getElementById('clock-svg');
+
+function angleFromEvent(e) {
+  const rect = svg.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const scaleX = 320 / rect.width;
+  const scaleY = 320 / rect.height;
+  const x = (clientX - rect.left) * scaleX - CX;
+  const y = (clientY - rect.top)  * scaleY - CY;
+  let angle = Math.atan2(y, x) * 180 / Math.PI + 90;
+  if (angle < 0) angle += 360;
+  return angle; // 0–360, 0 = 12 o'clock
+}
+
+function onDragStart(e) {
+  if (currentMode !== 'practice' && currentMode !== 'game1') return;
+  dragging = true;
+  svg.style.cursor = 'grabbing';
+  onDragMove(e);
+}
+
+function onDragMove(e) {
+  if (!dragging) return;
+  e.preventDefault();
+  const angle = angleFromEvent(e);
+  const raw = angle / 6;                         // 0–60
+  const snapped = Math.round(raw / 5) * 5 % 60; // snap to 5 min
+
+  if (snapped !== clockMinutes) {
+    // Detect wrap-around: 55→0 means forward (hour++), 0→55 means backward (hour--)
+    const prev = clockMinutes;
+    const next = snapped;
+    if (prev === 55 && next === 0) {
+      clockHours = (clockHours + 1) % 24;
+    } else if (prev === 0 && next === 55) {
+      clockHours = (clockHours + 23) % 24;
+    }
+    clockMinutes = snapped;
+    updateClockHands(clockHours, clockMinutes);
+    updateDigitalDisplay();
+  }
+}
+
+function onDragEnd() {
+  dragging = false;
+  svg.style.cursor = 'grab';
+}
+
+svg.addEventListener('mousedown', onDragStart);
+window.addEventListener('mousemove', onDragMove);
+window.addEventListener('mouseup', onDragEnd);
+svg.addEventListener('touchstart', onDragStart, { passive: false });
+window.addEventListener('touchmove', onDragMove, { passive: false });
+window.addEventListener('touchend', onDragEnd);
+
+// ============================================================
+//  MODE SWITCHING
+// ============================================================
+document.querySelectorAll('.mode-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('.task-area').forEach(a => a.classList.remove('visible'));
+    document.getElementById('mode-' + currentMode).classList.add('visible');
+
+    const isGame = currentMode !== 'practice';
+    document.getElementById('btn-row-game').style.display = isGame ? 'flex' : 'none';
+    document.getElementById('score-area').style.display = isGame ? 'flex' : 'none';
+    const showDigital = currentMode === 'practice';
+    document.getElementById('digital-display').style.display = showDigital ? 'block' : 'none';
+    document.getElementById('time-of-day').style.display = showDigital ? 'block' : 'none';
+    document.getElementById('digital-input-wrap').style.display = currentMode === 'game2' ? 'flex' : 'none';
+    document.getElementById('btn-check').style.display = currentMode === 'game3' ? 'none' : 'none';
+    document.getElementById('choices-row').innerHTML = '';
+    document.getElementById('task1-text').textContent = 'Paina "Uusi tehtävä" aloittaaksesi!';
+    document.getElementById('task2-text').textContent = 'Paina "Uusi tehtävä" aloittaaksesi!';
+    document.getElementById('task3-text').textContent = 'Paina "Uusi tehtävä" aloittaaksesi!';
+    document.getElementById('digital-input').value = '';
+    currentTask = null;
+    scoreCorrect = 0; scoreWrong = 0;
+    document.getElementById('score-correct').textContent = 0;
+    document.getElementById('score-wrong').textContent = 0;
+
+    // Wide card for game3 (three options side by side)
+    document.querySelector('.card').classList.toggle('wide', currentMode === 'game3');
+
+    if (currentMode === 'game3') {
+      // game3 manages clock visibility itself
+      setClockHidden(true);
+      document.getElementById('btn-hide-clock').style.display = 'none';
+      document.getElementById('clock-wrapper').style.display = 'none';
+    } else {
+      setClockHidden(currentMode === 'game2');
+    }
+
+    // Reset clock to 12:00
+    clockHours = 12; clockMinutes = 0;
+    updateClockHands(clockHours, clockMinutes);
+    updateDigitalDisplay();
+
+    // Clock draggable only in practice and game1
+    svg.style.cursor = (currentMode === 'practice' || currentMode === 'game1') ? 'grab' : 'default';
+    document.getElementById('drag-zone').style.display =
+      (currentMode === 'practice' || currentMode === 'game1') ? 'block' : 'none';
+  });
+});
+
+// ============================================================
+//  GAME LOGIC
+// ============================================================
+function randomTime() {
+  const hours24 = Math.floor(Math.random() * 24);
+  const minSteps = Math.floor(Math.random() * 12); // 0-11 → 0,5,...,55
+  const minutes = minSteps * 5;
+  return { hours24, minutes };
+}
+
+document.getElementById('btn-new').addEventListener('click', () => {
+  if (currentMode === 'game3') {
+    startGame3Task();
+    return;
+  }
+
+  currentTask = randomTime();
+  if (currentMode === 'game2') setClockHidden(true);
+  const { hours24, minutes } = currentTask;
+
+  if (currentMode === 'game1') {
+    document.getElementById('task1-text').textContent = describeTime(hours24, minutes);
+    clockHours = 12; clockMinutes = 0;
+    updateClockHands(12, 0);
+    updateDigitalDisplay();
+
+  } else if (currentMode === 'game2') {
+    clockHours = hours24; clockMinutes = minutes;
+    updateClockHands(hours24, minutes);
+    document.getElementById('task2-text').textContent = describeTime(hours24, minutes);
+    document.getElementById('digital-input').value = '';
+    document.getElementById('digital-input').focus();
+  }
+
+  document.getElementById('btn-check').style.display = 'inline-block';
+});
+
+document.getElementById('btn-check').addEventListener('click', checkAnswer);
+document.getElementById('digital-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+  // Auto-insert colon
+  if (e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== '.') {
+    const val = e.target.value.replace('.', '');
+    if (val.length === 2 && !e.target.value.includes('.')) {
+      e.target.value = val + '.';
+    }
+  }
+});
+
+function checkAnswer() {
+  if (!currentTask) return;
+  const { hours24, minutes } = currentTask;
+
+  let correct = false;
+
+  if (currentMode === 'game1') {
+    // Player set clock hands; compare clockHours and clockMinutes
+    // Since clock is 12h, we must check both AM and PM match
+    const playerH12 = clockHours % 12;
+    const targetH12  = hours24 % 12;
+    correct = (playerH12 === targetH12) && (clockMinutes === minutes);
+
+  } else if (currentMode === 'game2') {
+    const raw = document.getElementById('digital-input').value.trim();
+    const match = raw.match(/^(\d{1,2})[.:](\d{2})$/);
+    if (match) {
+      const ph = parseInt(match[1], 10);
+      const pm = parseInt(match[2], 10);
+      correct = (ph === hours24) && (pm === minutes);
+    }
+  }
+
+  if (correct) {
+    scoreCorrect++;
+    document.getElementById('score-correct').textContent = scoreCorrect;
+    showPopup(true);
+  } else {
+    scoreWrong++;
+    document.getElementById('score-wrong').textContent = scoreWrong;
+    showPopup(false);
+  }
+}
+
+// ============================================================
+//  FEEDBACK POPUP
+// ============================================================
+function showPopup(correct) {
+  const msgs = correct ? CORRECT_MSGS : WRONG_MSGS;
+  const pick = msgs[Math.floor(Math.random() * msgs.length)];
+
+  document.getElementById('popup-emoji').textContent = pick.emoji;
+  document.getElementById('popup-title').textContent = pick.title;
+  document.getElementById('popup-title').className = 'popup-title ' + (correct ? 'correct' : 'wrong');
+  document.getElementById('popup-msg').textContent = pick.msg;
+
+  document.getElementById('popup').classList.add('show');
+
+  if (correct) launchConfetti();
+}
+
+document.getElementById('popup-close').addEventListener('click', () => {
+  document.getElementById('popup').classList.remove('show');
+  stopConfetti();
+});
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+const CONFETTI_COLORS = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff922b','#cc5de8','#f06595'];
+let confettiPieces = [];
+
+function launchConfetti() {
+  const container = document.getElementById('confetti-container');
+  container.innerHTML = '';
+  confettiPieces = [];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+    const left = Math.random() * 100;
+    const delay = Math.random() * 0.8;
+    const duration = 1.5 + Math.random() * 1.5;
+    const size = 8 + Math.random() * 10;
+    piece.style.cssText = `
+      background:${color};
+      left:${left}%;
+      width:${size}px;
+      height:${size}px;
+      border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration:${duration}s;
+      animation-delay:${delay}s;
+    `;
+    container.appendChild(piece);
+    confettiPieces.push(piece);
+  }
+}
+
+function stopConfetti() {
+  document.getElementById('confetti-container').innerHTML = '';
+}
+
+// ============================================================
+//  GAME 3 – MINI CLOCK BUILDER
+// ============================================================
+function buildMiniClock(hours24, minutes) {
+  const S = 130; // SVG size
+  const cx = 65, cy = 65, r = 60;
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 130 130');
+  svg.setAttribute('width', '130');
+  svg.setAttribute('height', '130');
+
+  // Face
+  const face = document.createElementNS(ns, 'circle');
+  face.setAttribute('cx', cx); face.setAttribute('cy', cy); face.setAttribute('r', r);
+  face.setAttribute('fill', '#fffdf5'); face.setAttribute('stroke', '#c5b8ff');
+  face.setAttribute('stroke-width', '3');
+  svg.appendChild(face);
+
+  // Tick marks
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
+    const isMajor = i % 5 === 0;
+    const r1 = isMajor ? 53 : 56;
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', cx + r1 * Math.cos(angle));
+    line.setAttribute('y1', cy + r1 * Math.sin(angle));
+    line.setAttribute('x2', cx + r * Math.cos(angle));
+    line.setAttribute('y2', cy + r * Math.sin(angle));
+    line.setAttribute('stroke', isMajor ? '#bbb' : '#ddd');
+    line.setAttribute('stroke-width', isMajor ? '2' : '1');
+    svg.appendChild(line);
+  }
+
+  // Hour numbers 1–12
+  for (let h = 1; h <= 12; h++) {
+    const angle = (h / 12) * 2 * Math.PI - Math.PI / 2;
+    const rn = 47;
+    const text = document.createElementNS(ns, 'text');
+    text.setAttribute('x', cx + rn * Math.cos(angle));
+    text.setAttribute('y', cy + rn * Math.sin(angle));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('font-family', 'Fredoka One, cursive');
+    text.setAttribute('font-size', '10');
+    text.setAttribute('fill', '#333');
+    text.textContent = h;
+    svg.appendChild(text);
+  }
+
+  // Hour hand
+  const h12 = hours24 % 12;
+  const hourDeg = h12 * 30 + minutes * 0.5;
+  const minDeg  = minutes * 6;
+
+  function miniHand(deg, len, color, width) {
+    const rad = (deg - 90) * Math.PI / 180;
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', cx); line.setAttribute('y1', cy);
+    line.setAttribute('x2', cx + len * Math.cos(rad));
+    line.setAttribute('y2', cy + len * Math.sin(rad));
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', width);
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+  }
+
+  miniHand(hourDeg, 26, '#e74c3c', 4);
+  miniHand(minDeg,  40, '#3498db', 3);
+
+  // Center dot
+  const dot = document.createElementNS(ns, 'circle');
+  dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '4');
+  dot.setAttribute('fill', '#555');
+  svg.appendChild(dot);
+  const dotInner = document.createElementNS(ns, 'circle');
+  dotInner.setAttribute('cx', cx); dotInner.setAttribute('cy', cy); dotInner.setAttribute('r', '2');
+  dotInner.setAttribute('fill', '#fff');
+  svg.appendChild(dotInner);
+
+  return svg;
+}
+
+// ============================================================
+//  GAME 3 – LOGIC
+// ============================================================
+let game3ChoiceType = 'digital'; // 'digital' | 'clock'
+let game3Answered = false;
+
+function generateWrongTimes(correctH, correctM, count) {
+  const results = [];
+  const used = new Set([`${correctH},${correctM}`]);
+  let attempts = 0;
+  while (results.length < count && attempts < 200) {
+    attempts++;
+    // Vary hour or minutes randomly
+    let h, m;
+    const vary = Math.random();
+    if (vary < 0.5) {
+      // Different hour, same or different minutes
+      h = (correctH + Math.floor(Math.random() * 11) + 1) % 24;
+      m = correctM;
+    } else {
+      // Same hour, different minutes (at least 2 steps = 10 min away)
+      h = correctH;
+      const offset = (Math.floor(Math.random() * 5) + 2) * 5 * (Math.random() < 0.5 ? 1 : -1);
+      m = ((correctM + offset) % 60 + 60) % 60;
+    }
+    const key = `${h},${m}`;
+    if (!used.has(key)) {
+      used.add(key);
+      results.push({ hours24: h, minutes: m });
+    }
+  }
+  return results;
+}
+
+function renderGame3Choices(options, correctIndex) {
+  const row = document.getElementById('choices-row');
+  row.innerHTML = '';
+  game3Answered = false;
+
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+
+    if (game3ChoiceType === 'digital') {
+      const disp = document.createElement('div');
+      disp.className = 'choice-digital';
+      disp.textContent = formatTime(opt.hours24, opt.minutes);
+      btn.appendChild(disp);
+    } else {
+      btn.appendChild(buildMiniClock(opt.hours24, opt.minutes));
+    }
+
+    btn.addEventListener('click', () => {
+      if (game3Answered) return;
+      game3Answered = true;
+
+      const isCorrect = i === correctIndex;
+
+      // Highlight all buttons
+      options.forEach((_, j) => {
+        const allBtns = row.querySelectorAll('.choice-btn');
+        allBtns[j].classList.add('disabled');
+        if (j === correctIndex) allBtns[j].classList.add('correct-choice');
+        else allBtns[j].classList.add('wrong-choice');
+      });
+
+      // Short delay then popup
+      setTimeout(() => {
+        if (isCorrect) {
+          scoreCorrect++;
+          document.getElementById('score-correct').textContent = scoreCorrect;
+          showPopup(true);
+        } else {
+          scoreWrong++;
+          document.getElementById('score-wrong').textContent = scoreWrong;
+          showPopup(false);
+        }
+      }, 500);
+    });
+
+    row.appendChild(btn);
+  });
+}
+
+function startGame3Task() {
+  const task = randomTime();
+  currentTask = task;
+  const { hours24, minutes } = task;
+
+  document.getElementById('task3-text').textContent = describeTime(hours24, minutes);
+
+  // Random choice type
+  game3ChoiceType = Math.random() < 0.5 ? 'digital' : 'clock';
+
+  // Generate wrong options
+  const wrongs = generateWrongTimes(hours24, minutes, 2);
+  const allOptions = [{ hours24, minutes }, ...wrongs];
+
+  // Shuffle
+  for (let i = allOptions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+  }
+
+  const correctIndex = allOptions.findIndex(o => o.hours24 === hours24 && o.minutes === minutes);
+  renderGame3Choices(allOptions, correctIndex);
+
+  // In game3 the main clock and digital display are hidden
+  setClockHidden(true);
+  document.getElementById('btn-hide-clock').style.display = 'none';
+  document.getElementById('clock-wrapper').style.display = 'none';
+}
+
+// ============================================================
+//  PEEK CLOCK BUTTON (game2)
+// ============================================================
+let clockHidden = false;
+
+function setClockHidden(hidden) {
+  clockHidden = hidden;
+  document.getElementById('clock-wrapper').style.display = hidden ? 'none' : 'block';
+  document.getElementById('btn-hide-clock').style.display = hidden ? 'flex' : 'none';
+}
+
+document.getElementById('btn-hide-clock').addEventListener('click', () => {
+  setClockHidden(false);
+});
+
+// ============================================================
+//  INIT
+// ============================================================
+buildClockFace();
+updateClockHands(12, 0);
+updateDigitalDisplay();
+svg.style.cursor = 'grab';
+</script>
+</body>
+</html>
